@@ -1,0 +1,321 @@
+
+
+\documentclass[11pt]{article}
+
+% Packages
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\title{Assignment 8}
+\author{Emmit Bakay}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\section{Question 1: Cycling with Drag}
+
+\subsection{Part 1.1: Original Cycling Model}
+
+In Assignment 7, the cyclist was modeled using constant power
+and no resistive forces. The equation of motion was:
+
+\[
+m\frac{dv}{dt}=\frac{P}{v}
+\]
+
+The initial conditions and simulation parameters were:
+
+\begin{align*}
+v(0)&=4\ \text{m/s}\\
+m&=70\ \text{kg}\\
+P&=400\ \text{W}\\
+\Delta t&=0.1\ \text{s}\\
+t_{\text{end}}&=200\ \text{s}
+\end{align*}
+
+These same conditions are used for both parts of this problem.
+
+\subsection{Part 1.2: Quadratic Air Drag}
+
+The quadratic drag force is given by:
+
+\[
+F_D=\frac{1}{2}\rho C_D A v^2
+\]
+
+Including this force in Newton's second law gives:
+
+\[
+\frac{dv}{dt}
+=
+\frac{1}{m}
+\left(
+\frac{P}{v}-F_D
+\right)
+\]
+
+Substituting the drag equation:
+
+\[
+\frac{dv}{dt}
+=
+\frac{1}{m}
+\left(
+\frac{P}{v}
+-\frac{1}{2}\rho C_D A v^2
+\right)
+\]
+
+The values used were:
+
+\begin{align*}
+C_D&=0.9\\
+A&=0.33\ \text{m}^2\\
+\rho&=1.2\ \text{kg/m}^3
+\end{align*}
+
+The air density was assumed to be the approximate standard
+density of air.
+
+Using Euler's method, the velocity is updated with:
+
+\[
+v_{i+1}=v_i+
+\frac{\Delta t}{m}
+\left(
+\frac{P}{v_i}
+-\frac{1}{2}\rho C_D A v_i^2
+\right)
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]
+{cycling_quadratic_drag.png}
+\caption{Cyclist velocity versus time with quadratic air drag.}
+\label{fig:quad}
+\end{figure}
+
+As shown in Figure~\ref{fig:quad}, the cyclist's speed initially
+increases and then approaches a constant value as drag increases.
+
+At terminal velocity, the driving force balances the drag force:
+
+\[
+\frac{P}{v_t}
+=
+\frac{1}{2}\rho C_D A v_t^2
+\]
+
+Solving for terminal velocity:
+
+\[
+v_t=
+\left(
+\frac{2P}{\rho C_D A}
+\right)^{1/3}
+\]
+
+Using the given values:
+
+\[
+v_t\approx13.09\ \text{m/s}
+\]
+
+This shows that air resistance prevents the cyclist's velocity
+from increasing indefinitely, unlike the model from Assignment 7.
+
+\subsection{Part 1.3: Adding the Stokes Term}
+
+The Stokes term accounts for the effects of viscosity. It is
+approximated by:
+
+\[
+F_S=6\pi\eta hv
+\]
+
+where:
+
+\begin{align*}
+\eta&=2.0\times10^{-5}\ \text{Pa}\cdot\text{s}\\
+h&=2\ \text{m}
+\end{align*}
+
+Including both the quadratic drag and Stokes terms gives:
+
+\[
+\frac{dv}{dt}
+=
+\frac{1}{m}
+\left(
+\frac{P}{v}
+-6\pi\eta hv
+-\frac{1}{2}\rho C_D A v^2
+\right)
+\]
+
+The resulting velocity is calculated using Euler's method.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]
+{cycling_stokes_drag.png}
+\caption{Cyclist velocity with quadratic and Stokes drag.}
+\label{fig:stokes}
+\end{figure}
+
+Figure~\ref{fig:stokes} is almost identical to Figure~\ref{fig:quad}.
+The Stokes coefficient is very small for the given air viscosity
+and length scale. Therefore, the linear drag term has a negligible
+effect compared with quadratic drag over the simulated velocity range.
+
+\FloatBarrier
+
+\section{Question 2: One-Dimensional Random Walk}
+
+\subsection{Part 2.1: Two 100-Step Random Walks}
+
+A random walker begins at the initial position:
+
+\[
+x_0=0
+\]
+
+At every step, the walker moves either forward or backward by
+one unit, with equal probability.
+
+The position after \(n\) steps is:
+
+\[
+x_n=\sum_{j=1}^{n}s_j,
+\qquad
+s_j\in\{-1,+1\}
+\]
+
+The Python program \texttt{random.py} accepts the number of
+steps as a command-line argument.
+
+Figures~\ref{fig:w1} and~\ref{fig:w2} show two different
+examples of 100-step random walks.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]
+{random_walk_1.png}
+\caption{First 100-step random walk.}
+\label{fig:w1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]
+{random_walk_2.png}
+\caption{Second 100-step random walk.}
+\label{fig:w2}
+\end{figure}
+
+The trajectories differ because the direction of each step is
+random. The final displacement is not necessarily zero; instead,
+it depends on the number of forward and backward steps taken.
+
+Both walks begin at position zero.
+
+\FloatBarrier
+
+% ==========================================
+% QUESTION 3: 500 WALKERS
+% ==========================================
+
+\subsection{Part 2.2: 500 Independent Walkers}
+
+The program was modified to simulate 500 independent random
+walkers. Each walker takes 100 steps.
+
+At every step, the program calculates the mean displacement:
+
+\[
+\langle x\rangle
+=
+\frac{1}{N}\sum_{i=1}^{N}x_i
+\]
+
+It also calculates the mean squared displacement:
+
+\[
+\langle x^2\rangle
+=
+\frac{1}{N}\sum_{i=1}^{N}x_i^2
+\]
+
+where \(N=500\) is the number of walkers.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]
+{mean_displacement.png}
+\caption{Mean displacement for 500 independent walkers.}
+\label{fig:mx}
+\end{figure}
+
+Since forward and backward steps are equally likely, the
+theoretical mean displacement is:
+
+\[
+\boxed{\langle x\rangle=0}
+\]
+
+The simulated mean fluctuates around zero because only a
+finite number of walkers are included.
+
+The mean squared displacement is:
+
+\[
+\langle x^2\rangle
+=
+\frac{1}{N}\sum_{i=1}^{N}x_i^2
+\]
+
+For independent steps of length one, the cross terms average
+to zero. Each step contributes one to the mean square, giving:
+
+\[
+\boxed{\langle x^2\rangle=n}
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]
+{mean_squared_displacement.png}
+\caption{Mean squared displacement for 500 walkers compared
+with the theoretical result.}
+\label{fig:mx2}
+\end{figure}
+
+As shown in Figure~\ref{fig:mx2}, the mean squared displacement
+increases approximately linearly with the number of steps.
+The simulated values fluctuate around the theoretical line
+because of the random nature of the walks and the finite
+number of walkers.
+
+\FloatBarrier
+
+\section{Conclusion}
+
+Quadratic air resistance causes the cyclist's velocity to
+approach a terminal value rather than increasing indefinitely.
+The added Stokes contribution has a very small effect compared
+with quadratic drag under the conditions used in this simulation.
+
+The random-walk simulations show that individual walkers
+follow different paths, while the average displacement of
+many walkers remains near zero. The mean squared displacement
+increases approximately linearly with the number of steps,
+matching the theoretical expectation.
+
+\end{document}
